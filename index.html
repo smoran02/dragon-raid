@@ -66,6 +66,11 @@ h1, h2, h3 { line-height: 1.15; margin: 0; }
 .team-form input { min-width: 0; font: inherit; font-size: 1.1rem; padding: 0.75em 0.9em; border-radius: 10px;
   border: 1.5px solid var(--line-strong); background: rgba(3, 16, 31, 0.75); color: var(--text); }
 .formnote { color: var(--citrus); min-height: 1.5em; margin: 0; }
+.secs { display: flex; gap: 10px; margin: 8px 0 6px; }
+.secs button { flex: 1; font-family: var(--mono); font-weight: 700; font-size: 1.3rem; padding: 0.6em 0.4em; border-radius: 10px;
+  border: 2px solid var(--line-strong); background: rgba(3, 16, 31, 0.75); color: var(--text); }
+.secs button.on { border-color: var(--orange); background: rgba(255, 121, 0, 0.14); color: var(--orange); }
+.secchip { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
 .foot { margin-top: 3em; color: var(--muted); font-size: 0.85rem; }
 
 /* ---------- top bar ---------- */
@@ -151,9 +156,13 @@ button.opt:hover { border-color: var(--sky); }
     <li><span><b>Work in pairs</b>, one device per pair. Talk it over before you vote.</span></li>
     <li><span><b>One option works.</b> One runs but does the wrong thing. The other two never make it: a compile error or a crash.</span></li>
     <li><span><b>Every wrong pick by the room feeds the dragon</b> you fight on Thursday.</span></li>
-    <li><span><b>Beat the dragon on Thursday</b> and the whole class gets 2 extra credit points on a quiz.</span></li>
+    
   </ul>
   <form class="team-form" id="joinForm" autocomplete="off">
+    <div id="secPick" hidden>
+      <span class="names-label" style="margin-top:0">Which section are you in?</span>
+      <div class="secs" id="secBtns"></div>
+    </div>
     <label for="team">Team name</label>
     <input id="team" maxlength="40" placeholder="Something you can say out loud in class" required>
     <span class="names-label">Who is on the team? <span>First and last name. This is today's attendance.</span></span>
@@ -172,11 +181,12 @@ button.opt:hover { border-color: var(--sky); }
   <div class="topbar"><div class="wrap">
     <span class="brand">Dragon Raid</span>
     <span class="team" id="teamName"></span>
+    <span class="secchip" id="secChip"></span>
     <span class="clock"><small>right</small><span id="score">0 of 0</span></span>
     <span class="clock dragon" title="Extra health for Thursday's dragon">🐉 <span id="bonus">+0</span></span>
   </div></div>
   <div class="wrap" id="body"></div>
-  <div class="wrap"><p class="foot">Wrong team or wrong names? <button class="linkish" id="leave">Sign in again</button></p></div>
+  <div class="wrap"><p class="foot">Wrong team, names, or section? <button class="linkish" id="leave">Sign in again</button></p></div>
 </div>
 
 <script>
@@ -219,6 +229,14 @@ function codeRows(rows, marks) {
 const KIND_LABEL = { works: 'Works', silly: 'Runs, but wrong', compile: 'Compile error', crash: 'Crash' };
 
 const ENDPOINT = 'https://dragon-raid.merge-or-close-board.workers.dev/';
+// Each section plays its own game. The code on the projector carries the
+// section (?s=9); someone who typed the address picks it on the form.
+const SECTIONS = [{"id":"9","label":"9:00"},{"id":"10","label":"10:00"}];
+const secLabel = (id) => (SECTIONS.find((x) => x.id === id) || { label: id }).label;
+const urlSection = (() => {
+  const v = new URLSearchParams(location.search).get('s');
+  return SECTIONS.some((x) => x.id === v) ? v : null;
+})();
 const POLL_MS = 2500;
 const $ = (id) => document.getElementById(id);
 
@@ -229,8 +247,13 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* private window: keep going */ }
 }
 
-let me = load('dr-me', null);        // { device, team, players }
-let picks = load('dr-picks', {});    // { r1: 'A', ... }
+let me = load('dr-me', null);        // { device, team, players, section }
+if (me && !SECTIONS.some((x) => x.id === me.section)) me = null;
+// Scanning the other section's code moves this device to that section.
+if (me && urlSection && me.section !== urlSection) { me.section = urlSection; save('dr-me', me); }
+let chosen = urlSection || (me && me.section) || null;
+const picksKey = () => 'dr-picks-' + me.section;
+let picks = me ? load(picksKey(), {}) : {};    // { r1: 'A', ... }
 let state = { seq: -1, phase: 'closed' };
 let unsent = null;                   // a vote that has not reached the board yet
 let sendNote = '';
@@ -247,13 +270,27 @@ $('joinForm').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const team = $('team').value.trim();
   const players = [$('p1').value, $('p2').value, $('p3').value].map((s) => s.trim()).filter(Boolean);
+  if (!chosen) { $('formNote').textContent = 'Pick your section first.'; return; }
   if (!team || !players.length) { $('formNote').textContent = 'A team name and at least one name, please.'; return; }
   const device = (me && me.device) || Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
-  me = { device, team, players };
+  me = { device, team, players, section: chosen };
   save('dr-me', me);
+  picks = load(picksKey(), {});
+  state = { seq: -1, phase: 'closed' };
   enter();
 });
+function paintSections() {
+  $('secPick').hidden = !!urlSection;
+  $('secBtns').innerHTML = SECTIONS.map((x) => `<button type="button" data-sec="${x.id}" class="${chosen === x.id ? 'on' : ''}">${x.label}</button>`).join('');
+}
+$('secBtns').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sec]');
+  if (b) { chosen = b.dataset.sec; paintSections(); }
+});
+paintSections();
 $('leave').addEventListener('click', () => {
+  chosen = urlSection || me.section;
+  paintSections();
   $('team').value = me.team;
   [$('p1'), $('p2'), $('p3')].forEach((el, i) => { el.value = me.players[i] || ''; });
   $('game').hidden = true;
@@ -267,6 +304,7 @@ function enter() {
   $('start').hidden = true;
   $('game').hidden = false;
   $('teamName').textContent = me.team;
+  $('secChip').textContent = secLabel(me.section);
   sendJoin();
   render();
   poll();
@@ -278,7 +316,7 @@ async function poll() {
   if (polling || !me || document.hidden) return;
   polling = true;
   try {
-    const res = await fetch(ENDPOINT + 'state?seq=' + state.seq, { cache: 'no-store' });
+    const res = await fetch(`${ENDPOINT}state?s=${me.section}&seq=${state.seq}`, { cache: 'no-store' });
     const next = await res.json();
     if (!online) { online = true; sendJoin(); }
     if (next && next.phase) {
@@ -300,7 +338,7 @@ async function sendVote(pick) {
   const rid = state.round.id;
   unsent = { round: rid, pick };
   try {
-    const r = await post('vote', { device: me.device, team: me.team, round: rid, pick });
+    const r = await post('vote', { section: me.section, device: me.device, team: me.team, round: rid, pick });
     if (unsent && unsent.pick === pick) unsent = null;
     sendNote = r.ok ? 'ok' : 'late';
   } catch (err) {
@@ -311,7 +349,7 @@ async function sendVote(pick) {
 function vote(pick) {
   if (state.phase !== 'open') return;
   picks[state.round.id] = pick;
-  save('dr-picks', picks);
+  save(picksKey(), picks);
   sendNote = 'sending';
   render();
   sendVote(pick);
@@ -369,7 +407,7 @@ function render() {
   $('bonus').textContent = '+' + (state.bonus || 0);
   const body = $('body');
   const p = state.phase;
-  if (p === 'closed') { body.innerHTML = waiting('🐉', 'Nothing is running yet', 'You are signed in. This page wakes up by itself when class starts.'); return; }
+  if (p === 'closed') { body.innerHTML = waiting('🐉', 'Nothing is running yet', `You are signed in to the ${secLabel(me.section)} section. This page wakes up by itself when class starts.`); return; }
   if (p === 'lobby') { body.innerHTML = waiting('⚔️', 'You are in', 'Round 1 starts when everyone has joined. Keep this page open.'); return; }
   if (p === 'done') {
     body.innerHTML = doors() + waiting('🐉', `Your pair: ${sc.right} of ${sc.of}`,
