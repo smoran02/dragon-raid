@@ -231,7 +231,7 @@ const KIND_LABEL = { works: 'Works', silly: 'Runs, but wrong', compile: 'Compile
 const ENDPOINT = 'https://dragon-raid.merge-or-close-board.workers.dev/';
 // Each section plays its own game. The code on the projector carries the
 // section (?s=9); someone who typed the address picks it on the form.
-const SECTIONS = [{"id":"9","label":"9:00"},{"id":"10","label":"10:00"}];
+const SECTIONS = [{"id":"9","label":"9:00"},{"id":"10","label":"10:00"},{"id":"11","label":"11:00 test","test":true}];
 const secLabel = (id) => (SECTIONS.find((x) => x.id === id) || { label: id }).label;
 const urlSection = (() => {
   const v = new URLSearchParams(location.search).get('s');
@@ -281,7 +281,7 @@ $('joinForm').addEventListener('submit', async (ev) => {
 });
 function paintSections() {
   $('secPick').hidden = !!urlSection;
-  $('secBtns').innerHTML = SECTIONS.map((x) => `<button type="button" data-sec="${x.id}" class="${chosen === x.id ? 'on' : ''}">${x.label}</button>`).join('');
+  $('secBtns').innerHTML = SECTIONS.filter((x) => !x.test).map((x) => `<button type="button" data-sec="${x.id}" class="${chosen === x.id ? 'on' : ''}">${x.label}</button>`).join('');
 }
 $('secBtns').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-sec]');
