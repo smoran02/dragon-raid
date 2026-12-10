@@ -478,7 +478,7 @@ function renderRaid() {
   if (rd.stage === 'over') {
     const won = rd.outcome === 'won';
     body.innerHTML = `<div class="raid"><div class="waiting" style="padding-top:4vh"><h2 style="color:var(--${won ? 'green' : 'red'})">${won ? 'The dragon is slain' : 'The party has fallen'}</h2>
-      <p>${won ? 'Every line of that game was a decision this room made. Nice work.' : 'Cinder is still standing. If there is another try, split the room better: guard the infernos, charge the lightning.'}</p></div>${fight}</div>`;
+      <p>${won ? 'You beat Cinder! Go ahead and brag. GG.' : 'Cinder is still standing. If there is another try, split the room better: guard the infernos, charge the lightning.'}</p></div>${fight}</div>`;
     return;
   }
   const nx = RAID_NEXT[rd.next] || RAID_NEXT.fire;
