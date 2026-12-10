@@ -144,6 +144,45 @@ button.opt:hover { border-color: var(--sky); }
 .pulse { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-right: 8px; }
 @media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 1.6s ease-in-out infinite; } }
 @keyframes pulse { 50% { opacity: 0.25; } }
+
+/* ---------- the raid ---------- */
+.raid { padding-top: 18px; }
+.boss { background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; }
+.bossline { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.bossline b { font-size: 1.25rem; } .bossline .kicker { margin-right: auto; }
+.bossline span.n { font-family: var(--mono); font-weight: 700; }
+.hp { display: block; height: 8px; border-radius: 4px; background: rgba(138, 204, 228, 0.14); overflow: hidden; }
+.hp.big { height: 14px; border-radius: 7px; }
+.hp i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width 0.6s ease; }
+.hp i.mid { background: var(--citrus); } .hp i.low { background: var(--red); } .hp.big i { background: var(--orange); }
+.party { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-top: 10px; }
+.hero { background: rgba(3, 16, 31, 0.75); border: 1px solid var(--line-strong); border-radius: 10px; padding: 7px 9px; font-size: 0.85rem; }
+.hero b { display: block; } .hero span.n { font-family: var(--mono); color: var(--muted); display: block; margin-bottom: 5px; }
+.hero.dead { opacity: 0.45; } .hero.dead b { text-decoration: line-through; }
+.next { margin-top: 12px; border-left: 5px solid var(--citrus); background: rgba(237, 169, 65, 0.1); border-radius: 0 12px 12px 0; padding: 9px 12px; }
+.next small { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--citrus); }
+.next b { font-size: 1.12rem; } .next span { display: block; color: var(--muted); font-size: 0.92rem; }
+.next.inferno, .next.rage { border-left-color: var(--red); background: rgba(255, 107, 94, 0.12); } .next.inferno small, .next.rage small { color: var(--red); }
+.next.rest { border-left-color: var(--green); background: rgba(166, 219, 134, 0.1); } .next.rest small { color: var(--green); }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.act { display: block; width: 100%; text-align: left; color: var(--text); background: var(--surface); border: 2px solid var(--line-strong); border-radius: 14px; padding: 12px; min-height: 124px; }
+button.act:active { transform: translateY(1px); }
+.act h3 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+.act h3 svg { width: 30px; height: 30px; flex: none; }
+.act p { margin: 6px 0 0; font-size: 0.86rem; line-height: 1.35; color: var(--muted); }
+.act .chip { display: inline-block; margin-top: 7px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 5px; padding: 0.15em 0.5em; background: var(--surface-2); color: var(--sky); }
+.act .chip.go { background: var(--green); color: #00244E; } .act .chip.no { color: var(--muted); }
+.act.mine { border-color: var(--orange); background: rgba(255, 121, 0, 0.14); }
+.act.mine h3::after { content: "YOUR PICK"; margin-left: auto; font-size: 0.62rem; letter-spacing: 0.1em; background: var(--orange); color: #00244E; border-radius: 5px; padding: 0.2em 0.5em; }
+.split { display: grid; gap: 8px; margin-top: 14px; }
+.split div { display: grid; grid-template-columns: 6.2em 1fr 2.2em; align-items: center; gap: 8px; font-weight: 700; }
+.split div.mine { color: var(--orange); }
+.split .hp { height: 10px; } .split .hp i { background: var(--sky); } .split b { font-family: var(--mono); text-align: right; }
+.raidhead { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.raidhead h2 { font-size: 1.7rem; }
+.howto { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; text-align: left; }
+.howto li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 10px; font-size: 0.92rem; color: var(--muted); }
+.howto li svg { width: 26px; height: 26px; } .howto li b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -155,7 +194,7 @@ button.opt:hover { border-color: var(--sky); }
   <ul class="rules">
     <li><span><b>Work in pairs</b>, one device per pair. Talk it over before you vote.</span></li>
     <li><span><b>One option works.</b> One runs but does the wrong thing. The other two never make it: a compile error or a crash.</span></li>
-    <li><span><b>Every wrong pick by the room feeds the dragon</b> you fight on Thursday.</span></li>
+    <li><span><b>Every wrong pick by the room feeds the dragon.</b> When the game is finished, the whole class fights it.</span></li>
     
   </ul>
   <form class="team-form" id="joinForm" autocomplete="off">
@@ -183,7 +222,7 @@ button.opt:hover { border-color: var(--sky); }
     <span class="team" id="teamName"></span>
     <span class="secchip" id="secChip"></span>
     <span class="clock"><small>right</small><span id="score">0 of 0</span></span>
-    <span class="clock dragon" title="Extra health for Thursday's dragon">🐉 <span id="bonus">+0</span></span>
+    <span class="clock dragon" title="Extra health for the dragon"><small>dragon</small><span id="bonus">+0</span></span>
   </div></div>
   <div class="wrap" id="body"></div>
   <div class="wrap"><p class="foot">Wrong team, names, or section? <button class="linkish" id="leave">Sign in again</button></p></div>
@@ -199,7 +238,7 @@ function esc(s) {
 // in sky blue, the game's class names in orange, values in green.
 const HL_KEY = new Set(['class', 'public', 'private', 'protected', 'virtual', 'override', 'const', 'return', 'if',
   'else', 'for', 'while', 'int', 'void', 'bool', 'true', 'false', 'nullptr', 'std', 'string', 'map', 'vector',
-  'shared_ptr', 'make_shared', 'pair']);
+  'shared_ptr', 'make_shared', 'pair', 'auto']);
 const HL_CLASS = new Set(['Character', 'Wizard', 'Archer', 'Knight', 'Dragon', 'Bag']);
 function hl(text) {
   const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b\d+\b)|(_{6,}|[A-Za-z_]\w*)|(\s+|.)/g;
@@ -228,6 +267,44 @@ function codeRows(rows, marks) {
 
 const KIND_LABEL = { works: 'Works', silly: 'Runs, but wrong', compile: 'Compile error', crash: 'Crash' };
 
+// ---------- the raid ----------
+// What a pair can pick each turn. The ids are what gets voted (A to D).
+const RAID_ACTS = [
+  { id: 'A', key: 'attack', name: 'Attack', rule: 'The bigger the share of the room, the harder every hero hits.',
+    icon: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 1h2v2L6.5 7.5l-2-2z" fill="#DFE7EE"/><path d="M3.2 5.8l3 3-1 1-1-1L2 11l-1-1 2.2-2.2-1-1z" fill="#EDA941"/></svg>' },
+  { id: 'B', key: 'guard', name: 'Guard', rule: 'Shields for everyone. Half the room on guard blocks it all.',
+    icon: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l4 1.5V6c0 2.5-1.8 4.2-4 5-2.2-.8-4-2.5-4-5V2.5z" fill="#8ACCE4"/><path d="M6 2.2v7.6C7.6 9.1 8.9 7.800 8.900 6V3.300z" fill="#2973B6"/></svg>' },
+  { id: 'C', key: 'potion', name: 'Potion', rule: 'Takes a quarter of the room. +40 HP for the weakest hero.',
+    icon: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v3l2.500 4.500c.5 1-.2 2.500-1.500 2.500H4c-1.300 0-2-1.500-1.500-2.500L5 4z" fill="#DFE7EE"/><path d="M3.600 7.500h4.800l.9 1.600c.3.6-.1 1.400-.9 1.400H3.600c-.8 0-1.200-.8-.9-1.400z" fill="#E85D4A"/></svg>' },
+  { id: 'D', key: 'lightning', name: 'Lightning', rule: 'Takes a quarter of the room and a full charge. Big damage.',
+    icon: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7 0L2 7h3l-1 5 6-8H7z" fill="#F6D44A"/></svg>' },
+];
+const RAID_NEXT = {
+  fire: { label: 'Fire on the strongest hero', detail: '50 damage. Lance\'s armor halves it.' },
+  inferno: { label: 'INFERNO on everyone', detail: '60 damage to every hero unless shields stop it.' },
+  rest: { label: 'Cinder is out of breath', detail: 'No attack this turn. Shields would be wasted.' },
+  rage: { label: 'ENRAGED: inferno every turn', detail: 'Shields only stop half as much now. End it.' },
+};
+// What a split of the room will do, in words, before the turn is played.
+// counts: [attack, guard, potion, lightning]. st: { potions, charge, next }.
+function raidEffects(counts, st) {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const pct = (n) => (total ? Math.floor(100 * n / total) : 0);
+  const quarter = (n) => total > 0 && n * 4 >= total;
+  let block = Math.min(100, pct(counts[1]) * 2);
+  if (total) block = Math.min(100, Math.floor(200 * counts[1] / total));
+  if (st.next === 'rage') block = Math.floor(block / 2);
+  return [
+    { text: total ? `hits at ${pct(counts[0])}% power` : 'no picks yet', met: pct(counts[0]) >= 50 },
+    { text: st.next === 'rest' ? 'nothing to block this turn' : `blocks ${block}% of the damage`, met: st.next !== 'rest' && block >= 100, off: st.next === 'rest' },
+    { text: st.potions <= 0 ? 'the bag is empty' : quarter(counts[2]) ? `a potion will be poured (${st.potions} left)` : `needs a quarter of the room (${st.potions} left)`,
+      met: st.potions > 0 && quarter(counts[2]), off: st.potions <= 0 },
+    st.noWizard ? { text: 'Merlin has fallen', met: false, off: true } :
+    { text: st.charge < 3 ? `charging: ${st.charge} of 3` : quarter(counts[3]) ? 'Merlin will cast it' : 'CHARGED: needs a quarter of the room',
+      met: st.charge >= 3 && quarter(counts[3]), off: st.charge < 3 },
+  ];
+}
+
 const ENDPOINT = 'https://dragon-raid.merge-or-close-board.workers.dev/';
 // Each section plays its own game. The code on the projector carries the
 // section (?s=9); someone who typed the address picks it on the form.
@@ -237,7 +314,7 @@ const urlSection = (() => {
   const v = new URLSearchParams(location.search).get('s');
   return SECTIONS.some((x) => x.id === v) ? v : null;
 })();
-const POLL_MS = 2500;
+const POLL_MS = 1250;       // the raid checks this often; the rounds every other time
 const $ = (id) => document.getElementById(id);
 
 function load(key, fallback) {
@@ -331,7 +408,8 @@ async function poll() {
   }
   polling = false;
 }
-setInterval(poll, POLL_MS);
+let pollTick = 0;
+setInterval(() => { pollTick++; if (state.raid || pollTick % 2 === 0) poll(); }, POLL_MS);
 document.addEventListener('visibilitychange', poll);
 
 async function sendVote(pick) {
@@ -375,7 +453,54 @@ function doors() {
   return `<div class="doors">${html}</div>`;
 }
 function waiting(icon, title, text) {
-  return `<div class="waiting"><div class="big">${icon}</div><h2>${title}</h2><p>${text}</p></div>`;
+  return `<div class="waiting">${icon ? `<div class="big">${icon}</div>` : ''}<h2>${title}</h2><p>${text}</p></div>`;
+}
+
+// ---------- the raid: this page is the controller ----------
+function hpBar(hp, max, cls) {
+  const k = Math.max(0, Math.min(1, hp / (max || 1)));
+  return `<span class="hp ${cls || ''}"><i class="${k > 0.5 ? 'ok' : k > 0.25 ? 'mid' : 'low'}" style="width:${Math.round(k * 100)}%"></i></span>`;
+}
+function renderRaid() {
+  const rd = state.raid, body = $('body');
+  const open = state.phase === 'open' && rd.stage === 'open' && state.round;
+  const mine = open ? picks[state.round.id] : null;
+  const fight = `<div class="boss"><div class="bossline"><span class="kicker">The dragon</span><b>Cinder</b><span class="n">${Math.max(0, rd.boss.hp)} / ${rd.boss.max} HP</span></div>
+      ${hpBar(rd.boss.hp, rd.boss.max, 'big')}
+      <div class="party">${rd.heroes.map((h) => `<div class="hero${h.dead ? ' dead' : ''}"><b>${esc(h.name)}</b><span class="n">${h.dead ? 'fallen' : h.hp + ' HP'}</span>${h.dead ? '' : hpBar(h.hp, h.max)}</div>`).join('')}</div></div>`;
+  if (rd.stage === 'intro') {
+    body.innerHTML = `<div class="raid"><div class="waiting" style="padding-top:5vh"><h2>The raid</h2>
+      <p>The game you wrote is about to run. Every turn, your pair picks one of four things, and how the whole room splits is the program's input.</p>
+      <p><b style="color:var(--text)">Do not all pick the same thing.</b> Watch what Cinder will do next.</p></div>
+      <ul class="howto">${RAID_ACTS.map((a) => `<li>${a.icon}<span><b>${a.name}.</b> ${esc(a.rule)}</span></li>`).join('')}</ul></div>`;
+    return;
+  }
+  if (rd.stage === 'over') {
+    const won = rd.outcome === 'won';
+    body.innerHTML = `<div class="raid"><div class="waiting" style="padding-top:4vh"><h2 style="color:var(--${won ? 'green' : 'red'})">${won ? 'The dragon is slain' : 'The party has fallen'}</h2>
+      <p>${won ? 'Every line of that game was a decision this room made. Nice work.' : 'Cinder is still standing. If there is another try, split the room better: guard the infernos, charge the lightning.'}</p></div>${fight}</div>`;
+    return;
+  }
+  const nx = RAID_NEXT[rd.next] || RAID_NEXT.fire;
+  const next = `<div class="next ${rd.next}"><small>${open ? "Cinder's next move" : 'Cinder answers with'}</small><b>${esc(nx.label)}</b><span>${esc(nx.detail)}</span></div>`;
+  let lower;
+  if (open) {
+    const chip = [
+      '',
+      rd.next === 'rest' ? '<span class="chip no">nothing to block this turn</span>' : rd.next === 'rage' ? '<span class="chip">shields at half strength</span>' : '',
+      rd.potions > 0 ? `<span class="chip">${rd.potions} in the bag</span>` : '<span class="chip no">the bag is empty</span>',
+      rd.noWizard ? '<span class="chip no">Merlin has fallen</span>' : rd.charge >= 3 ? '<span class="chip go">charged</span>' : `<span class="chip no">charging: ${rd.charge} of 3</span>`,
+    ];
+    lower = `<div class="acts">${RAID_ACTS.map((a, i) => `<button class="act${mine === a.id ? ' mine' : ''}" data-pick="${a.id}"><h3>${a.icon}${a.name}</h3><p>${esc(a.rule)}</p>${chip[i]}</button>`).join('')}</div>
+      <p class="sent" id="sent"></p>`;
+  } else {
+    const c = rd.last || [0, 0, 0, 0], total = Math.max(1, c.reduce((a, b) => a + b, 0));
+    const was = picks[`raid${rd.attempt}t${rd.turn}`];
+    lower = `<p class="note">The turn is locked. Watch the big screen.</p>
+      <div class="split">${RAID_ACTS.map((a, i) => `<div class="${was === a.id ? 'mine' : ''}"><span>${a.name}</span><span class="hp"><i style="width:${Math.round(100 * c[i] / total)}%"></i></span><b>${c[i]}</b></div>`).join('')}</div>`;
+  }
+  body.innerHTML = `<div class="raid"><div class="raidhead"><span class="kicker">${rd.attempt > 1 ? 'Try ' + rd.attempt + ' · ' : ''}The raid</span><h2>Turn ${rd.turn}</h2></div>${fight}${next}${lower}</div>`;
+  if (open) paintSent();
 }
 function focusRows(rows) {
   if (showAll) return rows;
@@ -390,13 +515,14 @@ function focusRows(rows) {
 function paintSent() {
   const el = $('sent');
   if (!el) return;
-  const mine = picks[state.round.id];
+  let mine = picks[state.round.id];
+  if (state.raid && mine) mine = (RAID_ACTS.find((a) => a.id === mine) || { name: mine }).name;
   const text = {
-    ok: `<span class="pulse"></span>Vote in: <b>${mine}</b>. You can change it until the vote locks.`,
+    ok: `<span class="pulse"></span>${state.raid ? 'Your pick is in' : 'Vote in'}: <b>${mine}</b>. You can change it until the ${state.raid ? 'turn' : 'vote'} locks.`,
     sending: `Sending <b>${mine}</b>...`,
     retry: `No connection. Still trying to send <b>${mine}</b>.`,
     late: 'That one came in after the vote locked, so it did not count.',
-  }[sendNote] || (mine ? `Your pick: <b>${mine}</b>.` : 'Tap an option to vote. Talk it over first.');
+  }[sendNote] || (mine ? `Your pick: <b>${mine}</b>.` : state.raid ? 'Pick one. Look at what the rest of the room is doing on the big screen.' : 'Tap an option to vote. Talk it over first.');
   el.className = 'sent' + (sendNote === 'retry' || sendNote === 'late' ? ' warn' : '');
   el.innerHTML = text;
 }
@@ -407,16 +533,17 @@ function render() {
   $('bonus').textContent = '+' + (state.bonus || 0);
   const body = $('body');
   const p = state.phase;
-  if (p === 'closed') { body.innerHTML = waiting('🐉', 'Nothing is running yet', `You are signed in to the ${secLabel(me.section)} section. This page wakes up by itself when class starts.`); return; }
-  if (p === 'lobby') { body.innerHTML = waiting('⚔️', 'You are in', 'Round 1 starts when everyone has joined. Keep this page open.'); return; }
+  if (p === 'closed') { body.innerHTML = waiting('', 'Nothing is running yet', `You are signed in to the ${secLabel(me.section)} section. This page wakes up by itself when class starts.`); return; }
+  if (state.raid) { renderRaid(); return; }
+  if (p === 'lobby') { body.innerHTML = waiting('', 'You are in', `Round ${state.n || 1} starts when everyone has joined. Keep this page open.`); return; }
   if (p === 'done') {
-    body.innerHTML = doors() + waiting('🐉', `Your pair: ${sc.right} of ${sc.of}`,
-      `Thursday's dragon starts with <b>+${state.bonus || 0} HP</b> from the rounds the room got wrong. Come back to this page on Thursday for the fight.`);
+    body.innerHTML = doors() + waiting('', `Your pair: ${sc.right} of ${sc.of}`,
+      `The game is written. The dragon wakes up with <b>+${state.bonus || 0} HP</b> from the rounds the room got wrong. Next: the whole class fights it. Keep this page open.`);
     return;
   }
   const r = state.round;
   if (p === 'brief') {
-    body.innerHTML = doors() + waiting('👀', esc(r.title), `Round ${state.n} of ${state.of}. Eyes on the big screen: the vote opens in a moment.`);
+    body.innerHTML = doors() + waiting('', esc(r.title), `Round ${state.n} of ${state.of}. Eyes on the big screen: the vote opens in a moment.`);
     return;
   }
   const mine = picks[r.id];
